@@ -203,8 +203,7 @@ class MailLogEmailInline(admin.TabularInline):
         return True
 
     def has_change_permission(self, request, obj=None):
-        return request.method != 'POST'
-
+        return request.method == "GET" and request.user.has_perm("dbmail.change_maillog")
 
 class MailLogAdmin(admin.ModelAdmin):
     list_display = (
@@ -231,7 +230,7 @@ class MailLogAdmin(admin.ModelAdmin):
         return True
 
     def has_change_permission(self, request, obj=None):
-        return request.method != 'POST'
+        return request.method == "GET" and request.user.has_perm("dbmail.change_maillog")
 
 
 class MailGroupEmailInline(admin.TabularInline):
