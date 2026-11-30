@@ -617,7 +617,9 @@ class SignalDeferredDispatch(models.Model):
         )
 
     class Meta:
-        index_together = (('eta', 'done'),)
+        indexes = [
+            models.Index(fields=['eta', 'done'], name='dbmail_sdd_eta_done_idx'),
+        ]
 
 
 @python_2_unicode_compatible
