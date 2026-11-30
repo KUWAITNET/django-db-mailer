@@ -6,8 +6,6 @@ import sys
 
 VERSION = (2, 4, 0)
 
-default_app_config = 'dbmail.apps.DBMailConfig'
-
 
 def get_version():
     return '.'.join(map(str, VERSION))
