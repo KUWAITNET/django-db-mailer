@@ -4,7 +4,7 @@ from datetime import datetime
 import sys
 
 
-VERSION = (2, 4, 0)
+VERSION = (3, 0, 0)
 
 
 def get_version():
