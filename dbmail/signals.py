@@ -34,13 +34,8 @@ class SignalReceiver(object):
         self.kwargs['date_time'] = datetime.datetime.now()
 
     def get_signal_list(self):
-        if not hasattr(self.sender._meta, 'module_name'):
-            return Signal.objects.filter(
-                model__model=self.sender._meta.model_name,
-                is_active=True
-            )
         return Signal.objects.filter(
-            model__model=self.sender._meta.module_name,
+            model__model=self.sender._meta.model_name,
             is_active=True
         )
 

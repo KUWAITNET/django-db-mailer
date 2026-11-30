@@ -45,7 +45,7 @@ def signal_receiver(*args, **kwargs):
 
     SignalReceiver(*args, **kwargs).run()
     if len(args):
-        return args[0]._meta.module_name
+        return args[0]._meta.model_name
 
 
 @task(name='dbmail.deferred_signal')
