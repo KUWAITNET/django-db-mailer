@@ -696,6 +696,7 @@ class MailLogTrack(models.Model):
                 import httpagentparser
 
                 data = httpagentparser.detect(self.ua)
+
                 def get(b, k):
                     return data.get(b, {}).get(k, '')
 
