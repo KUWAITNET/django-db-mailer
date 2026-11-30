@@ -31,7 +31,6 @@ LANGUAGES = (
     ('en', 'English'),
 )
 USE_I18N = True
-USE_L10N = True
 USE_TZ = True
 
 SITE_ID = 1
@@ -206,7 +205,14 @@ SUIT_CONFIG = {
 GRAPPELLI_ADMIN_TITLE = 'Django DB Mailer v.%s' % dbmail.get_version()
 GRAPPELLI_INDEX_DASHBOARD = 'demo.dashboard.DBMailerDashboard'
 
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+if django.VERSION >= (6, 1):
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        },
+    }
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 DEFAULT_FROM_EMAIL = 'Django <no_reply@local.host>'
 
 
@@ -245,9 +251,6 @@ INSTALLED_APPS = ['modeltranslation'] + INSTALLED_APPS
 GEOIP_PATH = '/usr/share/GeoIP/'
 
 ############################################################
-
-if django.VERSION < (1, 6):
-    TEST_RUNNER = 'discover_runner.DiscoverRunner'
 
 try:
     from local_settings import *
