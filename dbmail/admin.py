@@ -14,6 +14,7 @@ except ImportError:
 from django.urls import re_path
 from django.contrib import messages
 from django.contrib import admin
+from django.core.exceptions import PermissionDenied
 
 from dbmail.models import (
     MailCategory, MailTemplate, MailLog, MailLogEmail, Signal, ApiKey, MailBcc,
@@ -104,7 +105,14 @@ class MailTemplateAdmin(TranslationModelAdmin):
         return super(MailTemplateAdmin, self).changelist_view(
             request, extra_context=extra_context)
 
+    def _check_change_permission(self, request):
+        # The extra views below are only wrapped in admin_view(), which lets
+        # any active staff user in. Require the MailTemplate change permission.
+        if not self.has_change_permission(request):
+            raise PermissionDenied
+
     def clean_cache_view(self, request):
+        self._check_change_permission(request)
         MailTemplate.clean_cache()
         ApiKey.clean_cache()
         messages.success(request, _('Cache was successful removed'))
@@ -113,6 +121,7 @@ class MailTemplateAdmin(TranslationModelAdmin):
     def send_mail_view(self, request, pk):
         from dbmail.management.commands.dbmail_test_send import send_test_msg
 
+        self._check_change_permission(request)
         if request.user.email:
             send_test_msg(
                 pk, request.user.email, request.user,
@@ -132,6 +141,7 @@ class MailTemplateAdmin(TranslationModelAdmin):
         )
 
     def get_apps_view(self, request, pk):
+        self._check_change_permission(request)
         apps_list = {}
         for ct in ContentType.objects.all():
             if ct.app_label in defaults.IGNORE_BROWSE_APP:
@@ -143,6 +153,7 @@ class MailTemplateAdmin(TranslationModelAdmin):
         return render(request, 'dbmail/apps.html', {'apps_list': apps_list})
 
     def browse_model_fields_view(self, request, pk, app, model):
+        self._check_change_permission(request)
         fields = dict()
         if pk and get_model(app, model):
             for f in get_model(app, model)._meta.fields:
@@ -204,6 +215,7 @@ class MailLogEmailInline(admin.TabularInline):
 
     def has_change_permission(self, request, obj=None):
         return request.method == "GET" and request.user.has_perm("dbmail.change_maillog")
+
 
 class MailLogAdmin(admin.ModelAdmin):
     list_display = (
@@ -333,7 +345,7 @@ class MailLogTrackAdmin(admin.ModelAdmin):
         return True
 
     def has_change_permission(self, request, obj=None):
-        return request.method != 'POST'
+        return request.method == "GET" and request.user.has_perm("dbmail.change_maillogtrack")
 
 
 class MailBaseTemplateAdmin(TranslationModelAdmin):
