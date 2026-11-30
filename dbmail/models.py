@@ -714,14 +714,15 @@ class MailLogTrack(models.Model):
     def detect_geo(self):
         if self.ip and self.counter == 0:
             try:
-                # Django 1.9+
-                from django.contrib.gis.geoip2 import GeoIP2 as GeoIP
-                from django.contrib.gis.geoip2 import GeoIP2Exception \
-                    as GeoIPException
+                from django.contrib.gis import geoip2 as gis_geoip2
             except ImportError:
-                # Django 1.8
-                from django.contrib.gis.geoip import GeoIP
-                from django.contrib.gis.geoip import GeoIPException
+                return
+            # The geoip2 package is optional. Without it Django 3.2-5.0 don't
+            # define GeoIP2 at all, and 5.1+ define it but fail on use.
+            if not getattr(gis_geoip2, 'HAS_GEOIP2', False):
+                return
+            GeoIP = gis_geoip2.GeoIP2
+            GeoIPException = gis_geoip2.GeoIP2Exception
 
             try:
                 g = GeoIP()
