@@ -8,12 +8,7 @@ import sys
 
 from django.db.models.fields.related import ManyToManyField, ForeignKey
 from django.core.mail import EmailMessage, EmailMultiAlternatives
-
-try:
-    from django.core.urlresolvers import reverse, NoReverseMatch
-except ImportError:
-    from django.urls import reverse, NoReverseMatch
-
+from django.urls import reverse, NoReverseMatch
 from django.contrib.sites.models import Site
 from django.template import Template, Context
 from django.core.mail import get_connection

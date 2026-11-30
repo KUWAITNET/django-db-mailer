@@ -5,13 +5,7 @@ import os
 from django.contrib.contenttypes.models import ContentType
 from django.utils.translation import gettext_lazy as _
 from django.shortcuts import redirect, render
-
-try:
-    from django.core.urlresolvers import reverse
-except ImportError:
-    from django.urls import reverse
-
-from django.urls import re_path
+from django.urls import re_path, reverse
 from django.contrib import messages
 from django.contrib import admin
 from django.core.exceptions import PermissionDenied
@@ -157,10 +151,7 @@ class MailTemplateAdmin(TranslationModelAdmin):
         fields = dict()
         if pk and get_model(app, model):
             for f in get_model(app, model)._meta.fields:
-                try:
-                    fields[f.name] = unicode(f.verbose_name)
-                except NameError:
-                    fields[f.name] = f.verbose_name
+                fields[f.name] = str(f.verbose_name)
         return render(request, 'dbmail/browse.html', {'fields_list': fields})
 
     def get_urls(self):
