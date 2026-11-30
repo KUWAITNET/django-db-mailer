@@ -10,8 +10,8 @@ Django-Db-Mailer
 .. image:: https://api.codacy.com/project/badge/grade/ad1442e15215494499ed08b80d4c41c5
     :target: https://www.codacy.com/app/gotlium/django-db-mailer
     :alt: Codacy
-.. image:: https://img.shields.io/badge/python-2.7,3.4+,pypy,pypy3-blue.svg
-    :alt: Python 2.7, 3.4+, pypy, pypy3
+.. image:: https://img.shields.io/badge/python-3.9--3.14-blue.svg
+    :alt: Python 3.9-3.14
     :target: https://pypi.python.org/pypi/django-db-mailer/
 .. image:: https://img.shields.io/pypi/v/django-db-mailer.svg
     :alt: Current version on PyPi
@@ -496,8 +496,6 @@ Install ``django-ses`` app via pip. Configure your settings:
 
 For track information about user, or about mail is read, you must be enable logging, and enable tracking on settings.
 
-If you use Django 1.8, you should install `geoip` package instead of `geoip2`.
-
 **MJML**
 
 MJML is a markup language designed to reduce the pain of coding a responsive email.
@@ -590,5 +588,5 @@ Screenshots
 
 Compatibility
 -------------
-* Python: 2.7, pypy2.7, 3.4, 3.5, 3.6, 3.7, pypy3.5
-* Django: 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11, 2.0, 2.1
+* Python: 3.9, 3.10, 3.11, 3.12, 3.13, 3.14
+* Django: 3.2, 4.0, 4.1, 4.2, 5.0, 5.1, 5.2, 6.0, 6.1
