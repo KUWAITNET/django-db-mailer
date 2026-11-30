@@ -39,19 +39,19 @@ class TemplateTestCase(TestCase):
         self.test_retrieve_named_template_cached()
 
         template = MailTemplate.get_template("welcome")
-        self.assertEquals(template.subject, "Welcome")
+        self.assertEqual(template.subject, "Welcome")
 
         template.subject = "Hello"
         template.save()
 
         self.__retrieve_named_template_and_check_num_queries(3)
-        self.assertEquals(template.subject, "Hello")
+        self.assertEqual(template.subject, "Hello")
 
     def test_retrieve_named_template_with_cache_invalidation_cache(self):
         """ check num of queries for cached template after invalidation """
         self.test_retrieve_named_template_with_cache_invalidation()
         template = self.__retrieve_named_template_and_check_num_queries(0)
-        self.assertEquals(template.subject, "Hello")
+        self.assertEqual(template.subject, "Hello")
 
     ###########################################################################
     def test_retrieve_bcc(self):
@@ -59,7 +59,7 @@ class TemplateTestCase(TestCase):
         self.__create_template()
 
         template = self.__retrieve_named_template_and_check_num_queries(3)
-        self.assertEquals(template.bcc_list, [])
+        self.assertEqual(template.bcc_list, [])
 
     def test_retrieve_bcc_cached(self):
         """ create template and bcc cache """
@@ -77,7 +77,7 @@ class TemplateTestCase(TestCase):
 
         with self.assertNumQueries(3):
             template = MailTemplate.get_template("welcome")
-            self.assertEquals(template.bcc_list, ["root@local.host"])
+            self.assertEqual(template.bcc_list, ["root@local.host"])
 
     def test_retrieve_bcc_cached_invalidation_cache(self):
         """ check cached bcc with email """
@@ -85,7 +85,7 @@ class TemplateTestCase(TestCase):
 
         with self.assertNumQueries(0):
             template = MailTemplate.get_template("welcome")
-            self.assertEquals(template.bcc_list, ["root@local.host"])
+            self.assertEqual(template.bcc_list, ["root@local.host"])
 
     def test_retrieve_bcc_delete(self):
         """ invalidate cached template when object was removed """
@@ -96,7 +96,7 @@ class TemplateTestCase(TestCase):
 
         with self.assertNumQueries(3):
             template = MailTemplate.get_template("welcome")
-            self.assertEquals(template.bcc_list, [])
+            self.assertEqual(template.bcc_list, [])
 
         self.__retrieve_named_template_and_check_num_queries(0)
 
@@ -106,7 +106,7 @@ class TemplateTestCase(TestCase):
         self.__create_template()
 
         template = self.__retrieve_named_template_and_check_num_queries(3)
-        self.assertEquals(template.from_email, None)
+        self.assertEqual(template.from_email, None)
 
     def test_retrieve_from_cached(self):
         """ create template and check email from cache """
@@ -125,7 +125,7 @@ class TemplateTestCase(TestCase):
 
         with self.assertNumQueries(3):
             template = MailTemplate.get_template("welcome")
-            self.assertEquals(
+            self.assertEqual(
                 template.from_email.get_mail_from, "root <r@loc.hs>")
 
     def test_retrieve_from_cached_invalidation_cache(self):
@@ -134,7 +134,7 @@ class TemplateTestCase(TestCase):
 
         with self.assertNumQueries(0):
             template = MailTemplate.get_template("welcome")
-            self.assertEquals(
+            self.assertEqual(
                 template.from_email.get_mail_from, "root <r@loc.hs>")
 
     def test_retrieve_from_delete(self):
@@ -146,7 +146,7 @@ class TemplateTestCase(TestCase):
 
         with self.assertNumQueries(3):
             template = MailTemplate.get_template("welcome")
-            self.assertEquals(template.from_email, None)
+            self.assertEqual(template.from_email, None)
 
         self.__retrieve_named_template_and_check_num_queries(0)
 
@@ -155,7 +155,7 @@ class TemplateTestCase(TestCase):
         self.__create_template()
 
         template = self.__retrieve_named_template_and_check_num_queries(3)
-        self.assertEquals(template.files_list, [])
+        self.assertEqual(template.files_list, [])
 
     def test_retrieve_file_cached(self):
         self.test_retrieve_file()
@@ -170,14 +170,14 @@ class TemplateTestCase(TestCase):
 
         with self.assertNumQueries(3):
             template = MailTemplate.get_template("welcome")
-            self.assertEquals(template.files_list, [attachment])
+            self.assertEqual(template.files_list, [attachment])
 
     def test_retrieve_file_cached_invalidation_cache(self):
         self.test_retrieve_file_cached_invalidation()
 
         with self.assertNumQueries(0):
             template = MailTemplate.get_template("welcome")
-            self.assertEquals(len(template.files_list), 1)
+            self.assertEqual(len(template.files_list), 1)
 
     def test_retrieve_file_delete(self):
         self.test_retrieve_file_cached_invalidation_cache()
@@ -187,7 +187,7 @@ class TemplateTestCase(TestCase):
 
         with self.assertNumQueries(3):
             template = MailTemplate.get_template("welcome")
-            self.assertEquals(template.files_list, [])
+            self.assertEqual(template.files_list, [])
 
         self.__retrieve_named_template_and_check_num_queries(0)
 
@@ -196,7 +196,7 @@ class TemplateTestCase(TestCase):
         self.__create_template()
 
         template = self.__retrieve_named_template_and_check_num_queries(3)
-        self.assertEquals(template.auth_credentials, None)
+        self.assertEqual(template.auth_credentials, None)
 
     def test_retrieve_auth_cached(self):
         self.test_retrieve_auth()
@@ -218,16 +218,16 @@ class TemplateTestCase(TestCase):
 
         with self.assertNumQueries(4):
             template = MailTemplate.get_template("welcome")
-            self.assertEquals(len(template.auth_credentials), 6)
-            self.assertEquals(template.auth_credentials['port'], 25)
+            self.assertEqual(len(template.auth_credentials), 6)
+            self.assertEqual(template.auth_credentials['port'], 25)
 
     def test_retrieve_auth_cached_invalidation_cache(self):
         self.test_retrieve_auth_cached_invalidation()
 
         with self.assertNumQueries(0):
             template = MailTemplate.get_template("welcome")
-            self.assertEquals(len(template.auth_credentials), 6)
-            self.assertEquals(template.auth_credentials['port'], 25)
+            self.assertEqual(len(template.auth_credentials), 6)
+            self.assertEqual(template.auth_credentials['port'], 25)
 
     def test_retrieve_auth_cached_invalidation_parent(self):
         self.test_retrieve_auth_cached_invalidation_cache()
@@ -238,16 +238,16 @@ class TemplateTestCase(TestCase):
 
         with self.assertNumQueries(4):
             template = MailTemplate.get_template("welcome")
-            self.assertEquals(len(template.auth_credentials), 6)
-            self.assertEquals(template.auth_credentials['port'], 587)
+            self.assertEqual(len(template.auth_credentials), 6)
+            self.assertEqual(template.auth_credentials['port'], 587)
 
     def test_retrieve_auth_cached_invalidation_parent_cached(self):
         self.test_retrieve_auth_cached_invalidation_parent()
 
         with self.assertNumQueries(0):
             template = MailTemplate.get_template("welcome")
-            self.assertEquals(len(template.auth_credentials), 6)
-            self.assertEquals(template.auth_credentials['port'], 587)
+            self.assertEqual(len(template.auth_credentials), 6)
+            self.assertEqual(template.auth_credentials['port'], 587)
 
     def test_retrieve_auth_cached_delete(self):
         self.test_retrieve_auth_cached_invalidation_parent_cached()
@@ -257,5 +257,5 @@ class TemplateTestCase(TestCase):
 
         with self.assertNumQueries(3):
             template = MailTemplate.get_template("welcome")
-            self.assertEquals(template.auth_credentials, None)
-            self.assertEquals(template.from_email, None)
+            self.assertEqual(template.auth_credentials, None)
+            self.assertEqual(template.from_email, None)
