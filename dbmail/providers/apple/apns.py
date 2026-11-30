@@ -5,17 +5,12 @@ from json import dumps
 from socket import socket, AF_INET, SOCK_STREAM
 from struct import pack
 from time import time
-
-try:
-    from ssl import wrap_socket
-except ImportError:
-    from socket import ssl as wrap_socket
+import ssl
 
 from django.conf import settings
 
 from dbmail import defaults
 from dbmail.providers.apple.errors import APNsError
-from dbmail import PY3
 
 
 def send(token_hex, message, **kwargs):
@@ -42,7 +37,7 @@ def send(token_hex, message, **kwargs):
         }
     }
     data['aps'].update(kwargs)
-    payload = dumps(data, separators=(',', ':'))
+    payload = dumps(data, separators=(',', ':')).encode('utf-8')
 
     token = a2b_hex(token_hex)
     if is_enhanced is True:
@@ -54,24 +49,22 @@ def send(token_hex, message, **kwargs):
     else:
         token_length_bin = pack('>H', len(token))
         payload_length_bin = pack('>H', len(payload))
-        zero_byte = bytes('\0', 'utf-8') if PY3 is True else '\0'
-        payload = bytes(payload, 'utf-8') if PY3 is True else payload
         notification = (
-            zero_byte + token_length_bin + token +
+            b'\0' + token_length_bin + token +
             payload_length_bin + payload)
+
+    context = ssl.create_default_context()
+    context.load_cert_chain(settings.APNS_CERT_FILE, settings.APNS_KEY_FILE)
 
     sock = socket(AF_INET, SOCK_STREAM)
     sock.settimeout(3)
     sock.connect((settings.APNS_GW_HOST, settings.APNS_GW_PORT))
-    ssl = wrap_socket(
-        sock, settings.APNS_KEY_FILE,
-        settings.APNS_CERT_FILE,
-        do_handshake_on_connect=False)
+    tls = context.wrap_socket(sock, server_hostname=settings.APNS_GW_HOST)
 
-    result = ssl.write(notification)
+    result = tls.write(notification)
 
+    tls.close()
     sock.close()
-    ssl.close()
 
     if not result:
         raise APNsError

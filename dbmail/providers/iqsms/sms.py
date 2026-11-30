@@ -26,10 +26,10 @@ def send(sms_to, sms_body, **kwargs):
     """
     headers = {
         "User-Agent": "DBMail/%s" % get_version(),
-        'Authorization': 'Basic %s' % b64encode(
+        'Authorization': 'Basic %s' % b64encode((
             "%s:%s" % (
                 settings.IQSMS_API_LOGIN, settings.IQSMS_API_PASSWORD
-            )).decode("ascii")
+            )).encode('utf-8')).decode("ascii")
     }
 
     kwargs.update({
@@ -45,7 +45,7 @@ def send(sms_to, sms_body, **kwargs):
     if response.status != 200:
         raise IQSMSError(response.reason)
 
-    body = response.read().strip()
+    body = response.read().decode('utf-8').strip()
     if '=accepted' not in body:
         raise IQSMSError(body)
 

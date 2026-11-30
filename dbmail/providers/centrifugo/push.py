@@ -30,8 +30,11 @@ def send(channel, data, **kwargs):
             "data": kwargs,
         },
     }])
-    sign = hmac.new(settings.CENTRIFUGO_TOKEN, data, sha256).hexdigest()
-    payload = urlencode({'data': data, 'sign': sign})
+    token = settings.CENTRIFUGO_TOKEN
+    if not isinstance(token, bytes):
+        token = token.encode('utf-8')
+    sign = hmac.new(token, data.encode('utf-8'), sha256).hexdigest()
+    payload = urlencode({'data': data, 'sign': sign}).encode('utf-8')
 
     response = urlopen(
         Request(settings.CENTRIFUGO_API),

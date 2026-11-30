@@ -1,8 +1,8 @@
 # -*- encoding: utf-8 -*-
 
 from json import loads
-from urllib import urlencode
-from urllib2 import urlopen, Request
+from urllib.parse import urlencode
+from urllib.request import urlopen, Request
 
 from django.conf import settings
 
@@ -32,7 +32,7 @@ def send(ch, message, **kwargs):
 
     response = urlopen(
         Request('https://pushall.ru/api.php'),
-        urlencode(params),
+        urlencode(params).encode('utf-8'),
         timeout=10
     )
 

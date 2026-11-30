@@ -22,7 +22,7 @@ def send(to, message, **kwargs):
     ]
 
     available_kwargs = {
-        k: v for k, v in kwargs.iteritems() if k in available_kwargs_keys
+        k: v for k, v in kwargs.items() if k in available_kwargs_keys
     }
 
     bot = telepot.Bot(settings.TELEGRAM_BOT_TOKEN)

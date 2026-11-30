@@ -59,7 +59,7 @@ def send(channel, message, **kwargs):
     if response.status != 200:
         raise SlackError(response.reason)
 
-    body = response.read()
+    body = response.read().decode('utf-8')
     if body != "ok":
         raise SlackError(repr(body))
     return True

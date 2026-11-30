@@ -16,10 +16,8 @@ class ProwlError(Exception):
 
 
 def from_unicode(text, text_length=None):
-    try:
-        text = text.encode('utf-8', 'ignore')
-    except UnicodeDecodeError:
-        pass
+    if isinstance(text, bytes):
+        text = text.decode('utf-8', 'ignore')
 
     if text_length is not None:
         text = text[0:text_length]
