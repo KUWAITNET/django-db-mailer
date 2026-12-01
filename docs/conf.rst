@@ -168,7 +168,8 @@ App settings
     # Function for transform html to text
     DB_MAILER_MESSAGE_HTML2TEXT = 'dbmail.utils'
 
-    # Path to HTMLField class.
+    # Path to HTMLField class. Must store text (e.g. an editor field such as
+    # ckeditor's or tinymce's); migrations always record a TextField.
     DB_MAILER_MODEL_HTMLFIELD = 'django.db.models.TextField'
 
     # Path to MailSubscription class.

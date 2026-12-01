@@ -19,14 +19,17 @@ from dbmail.defaults import (
     PRIORITY_STEPS, UPLOAD_TO, DEFAULT_CATEGORY, AUTH_USER_MODEL,
     DEFAULT_FROM_EMAIL, DEFAULT_PRIORITY, CACHE_TTL,
     BACKEND, _BACKEND, BACKENDS_MODEL_CHOICES, MODEL_HTMLFIELD,
-    MODEL_SUBSCRIPTION_DATA_FIELD, SORTED_BACKEND_CHOICES
+    MODEL_SUBSCRIPTION_DATA_FIELD, SORTED_BACKEND_CHOICES,
+    BUILTIN_PRIORITY_STEPS, BUILTIN_DEFAULT_PRIORITY, BUILTIN_BACKEND,
+    BUILTIN_SORTED_BACKEND_CHOICES, BUILTIN_BACKENDS_MODEL_CHOICES,
 )
 
 from dbmail import import_by_string
+from dbmail.fields import migration_pinned, migration_text_field
 from dbmail.utils import premailer_transform, get_ip
 
 
-HTMLField = import_by_string(MODEL_HTMLFIELD)
+HTMLField = migration_text_field(import_by_string(MODEL_HTMLFIELD))
 SubscriptionDataField = import_by_string(MODEL_SUBSCRIPTION_DATA_FIELD)
 
 
@@ -171,7 +174,7 @@ class MailBcc(models.Model):
 class MailTemplate(models.Model):
     name = models.CharField(_('Template name'), max_length=100, db_index=True)
     subject = models.CharField(_('Subject'), max_length=100)
-    from_email = models.ForeignKey(
+    from_email = migration_pinned(models.ForeignKey, default=None)(
         MailFromEmail, null=True, blank=True,
         verbose_name=_('Message from'), default=DEFAULT_FROM_EMAIL,
         help_text=_('If not specified, then used default.'),
@@ -185,7 +188,9 @@ class MailTemplate(models.Model):
         help_text=_('Unique slug to use in code.'))
     num_of_retries = models.PositiveIntegerField(
         _('Number of retries'), default=1)
-    priority = models.SmallIntegerField(
+    priority = migration_pinned(
+        models.SmallIntegerField, default=BUILTIN_DEFAULT_PRIORITY,
+        choices=BUILTIN_PRIORITY_STEPS)(
         _('Priority'), default=DEFAULT_PRIORITY, choices=PRIORITY_STEPS)
     is_html = models.BooleanField(
         _('Is html'), default=True,
@@ -193,7 +198,7 @@ class MailTemplate(models.Model):
     is_admin = models.BooleanField(_('For admin'), default=False)
     is_active = models.BooleanField(_('Is active'), default=True)
     enable_log = models.BooleanField(_('Logging enabled'), default=True)
-    category = models.ForeignKey(
+    category = migration_pinned(models.ForeignKey, default=None)(
         MailCategory, null=True, blank=True,
         verbose_name=_('Category'), default=DEFAULT_CATEGORY,
         on_delete=models.CASCADE)
@@ -360,7 +365,8 @@ class MailLog(models.Model):
         _('Number of retries'), default=1)
     log_id = models.CharField(
         _('Log ID'), max_length=60, editable=False, db_index=True)
-    backend = models.CharField(
+    backend = migration_pinned(
+        models.CharField, choices=BUILTIN_SORTED_BACKEND_CHOICES)(
         _('Backend'), max_length=25, editable=False, db_index=True,
         choices=SORTED_BACKEND_CHOICES, default='mail')
     provider = models.CharField(
@@ -775,7 +781,9 @@ class MailSubscriptionAbstract(models.Model):
     user = models.ForeignKey(
         AUTH_USER_MODEL, verbose_name=_('User'), null=True, blank=True,
         on_delete=models.CASCADE)
-    backend = models.CharField(
+    backend = migration_pinned(
+        models.CharField, choices=BUILTIN_BACKENDS_MODEL_CHOICES,
+        default=BUILTIN_BACKEND['mail'])(
         _('Backend'), choices=BACKENDS_MODEL_CHOICES, max_length=50,
         default=BACKEND.get('mail'))
     start_hour = models.CharField(

@@ -49,6 +49,33 @@ Compatibility
 * Fixed Python 3 bytes/str bugs in the pushall, centrifugo, twilio, iqsms,
   slack, prowl, pushover, boxcar and microsoft providers.
 
+Migrations no longer depend on project settings
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* Several model fields take their choices, default or field class from
+  ``DB_MAILER_*`` settings (``DB_MAILER_BACKEND``,
+  ``DB_MAILER_BACKENDS_MODEL_CHOICES``, ``DB_MAILER_PRIORITY_STEPS``,
+  ``DB_MAILER_DEFAULT_PRIORITY``, ``DB_MAILER_DEFAULT_CATEGORY``,
+  ``DB_MAILER_DEFAULT_FROM_EMAIL`` and ``DB_MAILER_MODEL_HTMLFIELD``).
+  Projects that changed any of them always had pending dbmail migrations,
+  and ``makemigrations`` wrote new migration files into the installed
+  dbmail package. Those fields now report dbmail's built-in values to
+  the migration framework; your settings still apply at runtime. None of
+  these options affect the database schema.
+* ``DB_MAILER_MODEL_SUBSCRIPTION_DATA_FIELD`` is unchanged, because it can
+  change the column type of custom subscription models.
+
+Upgrade notes
+~~~~~~~~~~~~~
+
+* If ``makemigrations`` ever generated a dbmail migration inside your
+  installed package (a file in ``site-packages/dbmail/migrations/`` that
+  is not part of the release), ``pip install --upgrade`` does not remove
+  it. ``migrate`` then fails with "Conflicting migrations detected". Delete
+  such files, or install into a fresh environment, before running
+  ``migrate``. Rows for them in the ``django_migrations`` table are
+  harmless.
+
 Tests
 ~~~~~
 

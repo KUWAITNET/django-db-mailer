@@ -9,12 +9,33 @@ def get_settings(key, default):
     return getattr(settings, key, default)
 
 
-PRIORITY_STEPS = get_settings('DB_MAILER_PRIORITY_STEPS', (
+# Built-in values of the settings that model fields depend on. Migrations
+# always record these, whatever a project configures (see dbmail.fields).
+BUILTIN_PRIORITY_STEPS = (
     (0, _("High")),
     (3, _("Medium")),
     (6, _("Low")),
     (9, _("Deferred")),
-))
+)
+BUILTIN_DEFAULT_PRIORITY = 6
+BUILTIN_BACKEND = {
+    'mail': 'dbmail.backends.mail',
+    'tts': 'dbmail.backends.tts',
+    'sms': 'dbmail.backends.sms',
+    'push': 'dbmail.backends.push',
+    'bot': 'dbmail.backends.bot',
+}
+BUILTIN_SORTED_BACKEND_CHOICES = sorted(BUILTIN_BACKEND.items())
+BUILTIN_BACKENDS_MODEL_CHOICES = (
+    (BUILTIN_BACKEND['mail'], _('MailBox')),
+    (BUILTIN_BACKEND['push'], _('Push')),
+    (BUILTIN_BACKEND['sms'], _('SMS')),
+    (BUILTIN_BACKEND['tts'], _('TTS')),
+    (BUILTIN_BACKEND['bot'], _('BOT')),
+)
+
+PRIORITY_STEPS = get_settings(
+    'DB_MAILER_PRIORITY_STEPS', BUILTIN_PRIORITY_STEPS)
 CELERY_QUEUE = get_settings('DB_MAILER_CELERY_QUEUE', 'default')
 PUSH_QUEUE = get_settings('DB_MAILER_PUSH_QUEUE', CELERY_QUEUE)
 SMS_QUEUE = get_settings('DB_MAILER_SMS_QUEUE', CELERY_QUEUE)
@@ -33,7 +54,8 @@ DEFAULT_FROM_EMAIL = get_settings('DB_MAILER_DEFAULT_FROM_EMAIL', None)
 DEFAULT_SMS_FROM = get_settings('DB_MAILER_DEFAULT_SMS_FROM', None)
 DEFAULT_PUSH_FROM = get_settings('DB_MAILER_DEFAULT_PUSH_FROM', None)
 DEFAULT_BOT_FROM = get_settings('DB_MAILER_DEFAULT_BOT_FROM', None)
-DEFAULT_PRIORITY = get_settings('DB_MAILER_DEFAULT_PRIORITY', 6)
+DEFAULT_PRIORITY = get_settings(
+    'DB_MAILER_DEFAULT_PRIORITY', BUILTIN_DEFAULT_PRIORITY)
 TEMPLATES_PER_PAGE = get_settings('DB_MAILER_TEMPLATES_PER_PAGE', 20)
 SEND_RETRY = get_settings('DB_MAILER_SEND_RETRY', 3)
 SEND_RETRY_DELAY = get_settings('DB_MAILER_SEND_RETRY_DELAY', 300)
@@ -88,13 +110,7 @@ TRACK_HTML = get_settings(
     '<img src="%(url)s" width="16" height="16" alt="" title="" border="0">'
     '</font></td></tr></table></center>')
 
-BACKEND = get_settings('DB_MAILER_BACKEND', {
-    'mail': 'dbmail.backends.mail',
-    'tts': 'dbmail.backends.tts',
-    'sms': 'dbmail.backends.sms',
-    'push': 'dbmail.backends.push',
-    'bot': 'dbmail.backends.bot',
-})
+BACKEND = get_settings('DB_MAILER_BACKEND', BUILTIN_BACKEND)
 _BACKEND = {v: k for k, v in BACKEND.items()}
 BACKENDS_MODEL_CHOICES = get_settings('DB_MAILER_BACKENDS_MODEL_CHOICES', (
     (BACKEND.get('mail'), _('MailBox')),
