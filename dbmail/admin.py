@@ -9,6 +9,8 @@ from django.urls import re_path, reverse
 from django.contrib import messages
 from django.contrib import admin
 from django.core.exceptions import PermissionDenied
+from django.utils.decorators import method_decorator
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 
 from dbmail.models import (
     MailCategory, MailTemplate, MailLog, MailLogEmail, Signal, ApiKey, MailBcc,
@@ -89,13 +91,21 @@ class MailTemplateAdmin(TranslationModelAdmin):
     inlines = [MailTemplateFileAdmin]
     prepopulated_fields = {'slug': ('name',)}
 
+    change_form_template = 'dbmail/admin/change_form.html'
+
     class Media:
+        # dbmail.js doesn't need jQuery to load: it only looks up jQuery UI
+        # when "Browse vars" is clicked, so its position among the admin
+        # scripts doesn't matter.
         js = (
             'dbmail/admin/js/dbmail.js',
         )
 
     def changelist_view(self, request, extra_context=None):
         self.change_list_template = 'dbmail/admin/change_list_link.html'
+        extra_context = dict(
+            extra_context or {},
+            dbmail_can_clean_cache=self.has_change_permission(request))
         return super(MailTemplateAdmin, self).changelist_view(
             request, extra_context=extra_context)
 
@@ -134,6 +144,8 @@ class MailTemplateAdmin(TranslationModelAdmin):
             )
         )
 
+    # Shown in an <iframe> by the "Browse vars" button.
+    @method_decorator(xframe_options_sameorigin)
     def get_apps_view(self, request, pk):
         self._check_change_permission(request)
         apps_list = {}
@@ -146,6 +158,7 @@ class MailTemplateAdmin(TranslationModelAdmin):
                 apps_list[ct.app_label].append(ct)
         return render(request, 'dbmail/apps.html', {'apps_list': apps_list})
 
+    @method_decorator(xframe_options_sameorigin)
     def browse_model_fields_view(self, request, pk, app, model):
         self._check_change_permission(request)
         fields = dict()

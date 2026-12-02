@@ -2,9 +2,11 @@
 {% load i18n %}
 
 {% block object-tools-items %}
-	<li>
-		<a href="./reset/cache/">{% trans 'Clean cache' %}</a>
-	</li>
+	{% if dbmail_can_clean_cache %}
+		<li>
+			<a href="./reset/cache/">{% trans 'Clean cache' %}</a>
+		</li>
+	{% endif %}
 
 	{{ block.super }}
 {% endblock %}

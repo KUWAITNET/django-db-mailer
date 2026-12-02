@@ -1,0 +1,14 @@
+{% extends "admin/change_form.html" %}
+{% load i18n %}
+
+{% block object-tools-items %}
+	{{ block.super }}
+	{% if has_change_permission %}
+		<li>
+			<a href="../sendmail/" class="historylink dbmail-test-template">{% trans 'Test template' %}</a>
+		</li>
+		<li>
+			<a href="../sendmail/apps/" class="historylink dbmail-browse-vars" target="_blank">{% trans 'Browse vars' %}</a>
+		</li>
+	{% endif %}
+{% endblock %}
