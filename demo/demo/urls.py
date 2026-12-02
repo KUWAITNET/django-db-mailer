@@ -1,4 +1,3 @@
-import os
 import sys
 from django.urls import include, re_path
 from django.contrib import admin
@@ -24,10 +23,9 @@ if 'test' not in sys.argv:
 
 # For security reason
 if settings.DEBUG:
-    from django.urls.static import static
+    from django.conf.urls.static import static
 
     urlpatterns += static(settings.MEDIA_URL,
                           document_root=settings.MEDIA_ROOT)
     urlpatterns += static(settings.STATIC_URL,
                           document_root=settings.STATIC_ROOT)
-
