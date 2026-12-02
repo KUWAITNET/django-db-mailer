@@ -1,6 +1,31 @@
 Changelog
 =========
 
+3.0.1 (unreleased)
+------------------
+
+Fixes
+~~~~~
+
+* Admin: the ``MailTemplate`` "Test template" and "Browse vars" buttons
+  were missing on every supported Django version. Django placed
+  ``dbmail.js`` before its ``jquery.init.js``, so the script stopped with
+  ``TypeError: $ is not a function``.
+
+  * The buttons are now rendered by the template
+    ``dbmail/admin/change_form.html``. Only users with the
+    ``dbmail.change_mailtemplate`` permission see them, as with the
+    "Clean cache" link on the list page. These are the same users the
+    views let in.
+  * ``dbmail.js`` no longer needs jQuery to load. "Browse vars" uses a
+    jQuery UI dialog when one is available (for example with Grappelli).
+    Otherwise it uses a native ``<dialog>`` element, so it works in the
+    plain Django admin. ``test_app_template()`` and ``show_apps_dialog()``
+    are still available as ``window`` functions.
+  * The "Browse vars" pages send ``X-Frame-Options: SAMEORIGIN``.
+    ``XFrameOptionsMiddleware`` (default ``DENY``) used to block them in
+    the dialog's ``<iframe>``.
+
 3.0.0 (unreleased)
 ------------------
 
